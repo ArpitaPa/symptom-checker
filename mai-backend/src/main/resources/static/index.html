@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symptom Checker</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Symptom Checker</h1>
+    <form id="symptomForm">
+        <label for="symptoms">Enter your symptoms:</label>
+        <textarea id="symptoms" rows="4" cols="50" placeholder="e.g., fever, headache, fatigue"></textarea><br><br>
+        <button type="button" onclick="checkDisease()">Check Disease</button>
+    </form>
+    <h2>Possible Diseases:</h2>
+    <ul id="result"></ul>
+</div>
+<script>
+    async function checkDisease() {
+        const symptoms = document.getElementById("symptoms").value;
+        const response = await fetch('http://localhost:8080/api/check-disease', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ symptoms })
+        });
+        if (response.ok) {
+            const result = await response.json();
+            displayResults(result);
+        } else {
+            document.getElementById("result").innerHTML = "No matching disease found.";
+        }
+    }
+
+    function displayResults(diseases) {
+        const resultElement = document.getElementById("result");
+        resultElement.innerHTML = "";
+        if (diseases.length === 0) {
+            resultElement.innerHTML = "No matching diseases found.";
+        } else {
+            diseases.forEach(disease => {
+                const listItem = document.createElement("li");
+                listItem.textContent = disease;
+                resultElement.appendChild(listItem);
+            });
+        }
+    }
+</script>
+</body>
+</html>

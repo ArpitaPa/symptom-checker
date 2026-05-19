@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symptom Checker</title>
+    <style>
+        body, h1, p, textarea, button {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: url('https://images.pexels.com/photos/7579831/pexels-photo-7579831.jpeg?cs=srgb&dl=pexels-cottonbro-7579831.jpg&fm=jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #212121;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px 0;
+            text-align: center;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #616161;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            resize: none;
+            background-color: rgba(255, 255, 255, 0.5);
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+
+        textarea:focus {
+            border: 1px solid #4CAF50;
+            box-shadow: 0px 4px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #2196F3;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+
+        button:hover {
+            background-color: #1976D2;
+            transform: scale(1.05);
+            box-shadow: 0px 4px 12px rgba(25, 118, 210, 0.4);
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 16px;
+            color: #424242;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .result.error {
+            color: #e53935;
+            background-color: #ffebee;
+        }
+
+        .result.success {
+            color: #388e3c;
+            background-color: #e8f5e9;
+        }
+    </style>
+</head>
+<body>
+    <header>Symptom Checker</header>
+    <div class="container">
+        <h1>Symptom Checker</h1>
+        <form id="symptomForm">
+            <label for="symptoms">Enter your symptoms:</label>
+            <textarea id="symptoms" rows="4" placeholder="e.g., fever, headache, fatigue"></textarea>
+            <button type="button" onclick="checkDisease()">Check Disease</button>
+        </form>
+        <p id="result" class="result"></p>
+    </div>
+
+    <script>
+        async function checkDisease() {
+            const symptoms = document.getElementById("symptoms").value;
+
+            if (!symptoms.trim()) {
+                const resultElement = document.getElementById("result");
+                resultElement.innerText = "Please enter some symptoms.";
+                resultElement.className = "result error";
+                return;
+            }
+
+            const response = await fetch('http://localhost:8080/api/check-disease', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symptoms })
+            });
+
+            const resultElement = document.getElementById("result");
+
+            if (response.ok) {
+                const result = await response.text();
+                resultElement.innerText = result;
+                resultElement.className = "result success";
+            } else {
+                resultElement.innerText = "An error occurred. Please try again.";
+                resultElement.className = "result error";
+            }
+        }
+    </script>
+</body>
+</html>
