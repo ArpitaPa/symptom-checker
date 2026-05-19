@@ -134,4 +134,4 @@ Open `frontend/index.html` directly in your browser. Type symptoms and click **C
 
 ---
 
-<div align="center">Made with ❤️ — Symptom Checker Project 2025</div>
+<div align="center">Symptom Checker</div>
